@@ -8,13 +8,13 @@ commits:
 - 23 fixes and features picked from NInfer-all's `master` after the fork point.
 
 Kernel changes were qualified against FP32/FP64 oracles
-([Op development](https://github.com/2-com-org/ninfer-qwen/blob/qwen38-5060ti/docs/maintainer/op-development.md)) and measured end to end on the RTX
+([Op development](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/docs/maintainer/op-development.md)) and measured end to end on the RTX
 5060 Ti. Commit messages hold each change's measurements.
 
 ## Scope
 
 - **Removed:** the Gemma 4 and Qwen3.8-Flash-Next model families, and their uncalled Ops (`d3274706`,
-  `6146b5a2`). Their documents remain in [docs/](https://github.com/2-com-org/ninfer-qwen/blob/qwen38-5060ti/docs/README.md) for reference but describe code
+  `6146b5a2`). Their documents remain in [docs/](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/docs/README.md) for reference but describe code
   this line no longer carries.
 - **Kept:** the Qwen3.5-architecture models (Qwen3.6/3.8 27B, 35B-A3B) and every upstream product
   surface (CLI, server, perplexity, benchmarks, converter). Only Qwen3.8-27B GSQ-RCO IQ3_XXS on the

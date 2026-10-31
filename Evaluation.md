@@ -7,9 +7,9 @@ NInfer-all is compared on speed only
 
 ## Protocol
 
-The repository's evaluation coordinator ([`eval/`](https://github.com/2-com-org/ninfer-qwen/blob/qwen38-5060ti/eval/README.md)) runs EvalScope 1.10.0
+The repository's evaluation coordinator ([`eval/`](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/eval/README.md)) runs EvalScope 1.10.0
 against the server's OpenAI API. The 16 GB card's configuration
-([`eval/configs/qwen3_8_27b_gsq_rco_5060ti.yaml`](https://github.com/2-com-org/ninfer-qwen/blob/qwen38-5060ti/eval/configs/qwen3_8_27b_gsq_rco_5060ti.yaml))
+([`eval/configs/qwen3_8_27b_gsq_rco_5060ti.yaml`](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/eval/configs/qwen3_8_27b_gsq_rco_5060ti.yaml))
 runs each suite on its own server with the shipped settings at a 262,144-token context
 (`scripts/qwen38/serve.sh --port 18080 --local-only --concurrency N`). A request reserves its prompt
 plus its whole output budget in the KV pool, which holds 263-265K tokens at two or three requests,
@@ -70,7 +70,7 @@ The card's scores are Qwen's own runs of the full-precision model with its own h
 
 ### Published references
 
-These scores come from NInfer-all's [GGUF guide](https://github.com/2-com-org/ninfer-qwen/blob/qwen38-5060ti/docs/gguf.md), measured on an RTX 5090. They
+These scores come from NInfer-all's [GGUF guide](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/docs/gguf.md), measured on an RTX 5090. They
 use the **IQ3_S** GSQ-RCO quantization, which is larger than the IQ3_XXS this engine serves. They
 show what the model family reaches, not what this artifact will score.
 

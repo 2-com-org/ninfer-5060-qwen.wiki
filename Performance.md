@@ -145,7 +145,7 @@ Perplexity from `ninfer-perplexity`, as paired per-window deltas with standard e
 - **NVFP4 prefill.** NVFP4 prefill activations, on by default for speed, cost +1.6% held-out
   perplexity. `-- --no-prefill-nvfp4` prefills with MXFP8 activations instead, which is slower.
 - **Exact kernels.** Every kernel change was qualified against an FP32/FP64 oracle under the
-  repository's [Op qualification contract](https://github.com/2-com-org/ninfer-qwen/blob/qwen38-5060ti/docs/maintainer/op-development.md). Changes meant to
+  repository's [Op qualification contract](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/docs/maintainer/op-development.md). Changes meant to
   be exact (GDN replay, value decode, startup module loading) were checked for bit-identical
   outputs.
 - **Capability evaluations** are pending: see [Evaluation](Evaluation).
@@ -164,11 +164,11 @@ both papers:
 The 30K prefill is a single first prompt on a fresh server. `serve.sh` and the Windows launcher
 each started at 262,144 tokens, with 233 MiB free, and answered a request.
 
-The test and benchmark workflows are documented in [tests/README.md](https://github.com/2-com-org/ninfer-qwen/blob/qwen38-5060ti/tests/README.md) and
-[bench/README.md](https://github.com/2-com-org/ninfer-qwen/blob/qwen38-5060ti/bench/README.md).
+The test and benchmark workflows are documented in [tests/README.md](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/tests/README.md) and
+[bench/README.md](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/bench/README.md).
 
 - Build with the `rtx5060-dev` preset to get `ninfer_bench`, the Op benchmarks and the tests.
 - `ninfer-perplexity` is built by `scripts/qwen38/build.sh`;
-  [docs/perplexity.md](https://github.com/2-com-org/ninfer-qwen/blob/qwen38-5060ti/docs/perplexity.md) describes its corpora and options.
+  [docs/perplexity.md](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/docs/perplexity.md) describes its corpora and options.
 - Serving measurements post the paper prompts through the OpenAI API and read the server's
   request log (`-- --request-log-jsonl FILE`) for prefill, decode, rounds and acceptance.

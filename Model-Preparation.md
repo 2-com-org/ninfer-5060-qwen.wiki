@@ -65,7 +65,7 @@ python -m tools.convert --recipe qwen3_8_27b_gguf \
   IQ4_XS (4.25). The head is read once per draft, four times per round. On this card the change
   saved 117 MiB and made decode 1.4% faster after a 160K-token prompt: rounds were 2.4% shorter,
   and acceptance fell from 0.592 to 0.582. Its blocks decode exactly as gguf-py decodes IQ4_XS
-  ([test](https://github.com/2-com-org/ninfer-qwen/blob/qwen38-5060ti/tests/convert/test_qwen3_8_mtp_iq4xs.py)).
+  ([test](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/tests/convert/test_qwen3_8_mtp_iq4xs.py)).
 - **The proposal head** (`--proposal`) is a shortlist of the 131,072 most frequent tokens, ranked by
   the repository's frequency corpus. The speculative drafts use it instead of the full
   248,320-token vocabulary.

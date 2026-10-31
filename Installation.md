@@ -38,7 +38,7 @@ Clone into a Linux path **without spaces**: nvcc's command lines break on them. 
 `/mnt/c/...`, because building through the Windows filesystem is several times slower.
 
 ```bash
-git clone --branch qwen38-5060ti https://github.com/2-com-org/ninfer-qwen.git ~/ninfer-qwen
+git clone --branch qwen38-5060ti https://github.com/2-com-org/ninfer-5060-qwen.git ~/ninfer-5060-qwen
 ```
 
 ## 4. Setup
@@ -46,7 +46,7 @@ git clone --branch qwen38-5060ti https://github.com/2-com-org/ninfer-qwen.git ~/
 `setup.sh` runs the three steps below in order. Each one can also be run on its own:
 
 ```bash
-~/ninfer-qwen/scripts/qwen38/setup.sh
+~/ninfer-5060-qwen/scripts/qwen38/setup.sh
 ```
 
 ### `install-deps.sh`
@@ -59,7 +59,7 @@ This step installs the system packages with `apt-get` (pass `--no-apt` to skip i
 
 It then creates `.venv-convert/` for the weight converter, with PyTorch's CPU build (about 1 GB),
 NumPy, safetensors, gguf and huggingface_hub at the versions in
-[`requirements-convert.txt`](https://github.com/2-com-org/ninfer-qwen/blob/qwen38-5060ti/scripts/qwen38/requirements-convert.txt). It looks for Python in
+[`requirements-convert.txt`](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/scripts/qwen38/requirements-convert.txt). It looks for Python in
 this order:
 
 1. `python3.11`;
@@ -110,9 +110,9 @@ cmake --build build-qwen38 --parallel 8 --target ninfer-serve ninfer-perplexity
 ```
 
 The `rtx5060` and `rtx5060-dev` presets in `CMakePresets.json` set the same options. `rtx5060-dev`
-also builds the tests and benchmarks; [tests/README.md](https://github.com/2-com-org/ninfer-qwen/blob/qwen38-5060ti/tests/README.md) explains how to run
+also builds the tests and benchmarks; [tests/README.md](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/tests/README.md) explains how to run
 them. The full build-system reference is
-[docs/maintainer/build-system.md](https://github.com/2-com-org/ninfer-qwen/blob/qwen38-5060ti/docs/maintainer/build-system.md).
+[docs/maintainer/build-system.md](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/docs/maintainer/build-system.md).
 
 ## Tested toolchain
 
