@@ -18,21 +18,47 @@ single **GeForce RTX 5060 Ti 16 GB**. It is a C++/CUDA engine forked from
 
 ## Pages
 
-- [Installation](Installation): WSL2, CUDA and the build.
+- [Installation](Installation): the prebuilt release, or WSL2, CUDA and the build.
 - [Model preparation](Model-Preparation): sources, licenses and the conversion.
 - [Serving](Serving): launch options, concurrency, RAM cache, the Windows launcher and API
   examples.
 - [Performance](Performance): measurements, method, quality and the comparison with
   NInfer-all `master`.
-- [Evaluation](Evaluation): the capability evaluation protocol; results are pending.
+- [Evaluation](Evaluation): the capability evaluation protocol and results (IFBench and AIME
+  2025 so far).
 - [Changes from NInfer-all](Changes-from-NInfer-all): what this line adds and removes.
 - [Troubleshooting](Troubleshooting)
 - [Roadmap](Roadmap): open work and the parked optimisation queue.
 
 ## Quick start
 
+The [latest release](https://github.com/2-com-org/ninfer-5060-qwen/releases/latest) has
+prebuilt archives for the RTX 50 series; nothing to build. On **Windows**, download
+`ninfer-5060-qwen-0.1.0-windows-wsl-x64.zip`, extract it, double-click `Install.cmd`, then start
+**Qwen3.8-27B** from the Start menu ([Installation](Installation#prebuilt-release-rtx-50-series)).
+On **Linux** (Ubuntu 24.04 or newer):
+
 ```bash
-git clone --branch qwen38-5060ti https://github.com/2-com-org/ninfer-5060-qwen.git ~/ninfer-5060-qwen
+curl -LO https://github.com/2-com-org/ninfer-5060-qwen/releases/download/v0.1.0/ninfer-5060-qwen-0.1.0-linux-x64.tar.gz
+tar -xzf ninfer-5060-qwen-0.1.0-linux-x64.tar.gz
+cd ninfer-5060-qwen-0.1.0-linux-x64
+```
+
+```bash
+./download-model.sh
+```
+
+```bash
+./serve.sh
+```
+
+Once it is running, open <http://localhost:8080> for the WebUI or use the API at
+`http://localhost:8080/v1`.
+
+## Build from source
+
+```bash
+git clone https://github.com/2-com-org/ninfer-5060-qwen.git ~/ninfer-5060-qwen
 ```
 
 ```bash
@@ -43,5 +69,5 @@ git clone --branch qwen38-5060ti https://github.com/2-com-org/ninfer-5060-qwen.g
 ~/ninfer-5060-qwen/scripts/qwen38/serve.sh
 ```
 
-Once it is running, open <http://localhost:8080> for the WebUI or use the API at
-`http://localhost:8080/v1`.
+`setup.sh` installs the build packages, builds the server (30-60 minutes) and downloads the
+converted model; [Installation](Installation) covers the CUDA Toolkit it needs and each step.

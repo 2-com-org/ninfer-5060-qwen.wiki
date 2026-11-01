@@ -3,6 +3,36 @@
 This line was developed and measured on Windows 11 with WSL2 Ubuntu. Native Ubuntu uses the same
 scripts but has not been tested yet.
 
+## Prebuilt release (RTX 50 series)
+
+The [releases](https://github.com/2-com-org/ninfer-5060-qwen/releases) carry two archives for the
+RTX 50 series. Neither needs a CUDA Toolkit, build packages or Python; both need the NVIDIA driver
+580 or newer.
+
+**Windows:** `ninfer-5060-qwen-VERSION-windows-wsl-x64.zip`. Extract it and double-click
+`Install.cmd`: it checks the GPU and WSL 2, imports the Linux archive below with Ubuntu 24.04 as its
+own WSL distribution, `ninfer-5060-qwen`, downloads the model and adds **NInfer-Qwen** to the Start
+menu. **Qwen3.8-27B** there (or `Start-Qwen38.cmd`) starts the server through the launcher in
+[Serving](Serving#windows-launcher); `Uninstall.cmd` removes the distribution and the model. It
+needs WSL 2 but no Linux distribution of your own; `Install.cmd -InstallDir D:\NInfer-Qwen` puts
+its disk on another drive. The zip's README lists its options, contents and licences.
+
+**Linux:** `ninfer-5060-qwen-VERSION-linux-x64.tar.gz`: `ninfer-serve` with the WebUI, the CUDA
+runtime and cuBLAS it loads, `serve.sh`, `download-model.sh` and the Windows launcher. It needs
+glibc 2.39 or newer (Ubuntu 24.04 or newer) and libcurl. It also runs in an Ubuntu of your own
+under WSL2 (set up as in step 1 below); unpack it in your Linux home directory:
+
+```bash
+tar -xzf ninfer-5060-qwen-*-linux-x64.tar.gz
+cd ninfer-5060-qwen-*-linux-x64
+./download-model.sh
+./serve.sh
+```
+
+Then `windows\Start-Qwen38.cmd` in the unpacked folder (open it through
+`\\wsl.localhost\Ubuntu\home\...`) starts the server from Windows and opens the WebUI. The
+archive's README lists its contents and licences. The rest of this page builds from source.
+
 ## 1. WSL2 and Ubuntu (Windows only)
 
 In an administrator PowerShell, install Ubuntu, then restart if asked:
@@ -38,7 +68,7 @@ Clone into a Linux path **without spaces**: nvcc's command lines break on them. 
 `/mnt/c/...`, because building through the Windows filesystem is several times slower.
 
 ```bash
-git clone --branch qwen38-5060ti https://github.com/2-com-org/ninfer-5060-qwen.git ~/ninfer-5060-qwen
+git clone https://github.com/2-com-org/ninfer-5060-qwen.git ~/ninfer-5060-qwen
 ```
 
 ## 4. Setup
@@ -54,13 +84,15 @@ git clone --branch qwen38-5060ti https://github.com/2-com-org/ninfer-5060-qwen.g
 This step installs the system packages with `apt-get` (pass `--no-apt` to skip it):
 
 - the compilers, CMake and Ninja;
-- the FFmpeg and libcurl headers;
+- meson, nasm and the zlib headers, which build FFmpeg and dav1d;
+- the libcurl headers;
 - `python3-venv`.
 
-It then creates `.venv-convert/` for the weight converter, with PyTorch's CPU build (about 1 GB),
-NumPy, safetensors, gguf and huggingface_hub at the versions in
-[`requirements-convert.txt`](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/scripts/qwen38/requirements-convert.txt). It looks for Python in
-this order:
+With `--converter` (which `setup.sh --convert` passes) it also creates `.venv-convert/` for the
+weight converter, with PyTorch's CPU build (about 1 GB), NumPy, safetensors, gguf and
+huggingface_hub at the versions in
+[`requirements-convert.txt`](https://github.com/2-com-org/ninfer-5060-qwen/blob/qwen38-5060ti/scripts/qwen38/requirements-convert.txt). The default setup
+downloads the converted model and needs none of it. It looks for Python in this order:
 
 1. `python3.11`;
 2. `uv`, which can fetch Python 3.11;
@@ -72,8 +104,12 @@ this order:
 `89` and 8.6 to `86`; `--arch` sets it by hand. It then:
 
 1. Downloads llama.cpp's released WebUI (b11165) into `third_party/webui/`.
-2. Configures a Release build in `build-qwen38/`.
-3. Builds `ninfer-serve` and `ninfer-perplexity`.
+2. Downloads the FFmpeg 9.0.2 and dav1d 1.5.4 release archives into `third_party/media-sources/`
+   and checks their SHA-256 digests. The build compiles them and links them into the server, with
+   only the decoders of the image and video formats it reads, so the server needs no FFmpeg
+   libraries at run time.
+3. Configures a Release build in `build-qwen38/`.
+4. Builds `ninfer-serve` and `ninfer-perplexity`.
 
 | Option | |
 |---|---|
@@ -85,10 +121,16 @@ this order:
 Expect 30-60 minutes on 12 cores. The RTX 5060 Ti build turns on programmatic dependent launch
 (`NINFER_PDL=ON`), as the measured binaries did.
 
-### `prepare-model.sh`
+### `download-model.sh`
 
-This step downloads and converts the model. [Model preparation](Model-Preparation) covers it,
-and how to download the converted artifact instead.
+This step downloads the converted model (10.8 GB) and its conversion record from
+[Hugging Face](https://huggingface.co/FreehandZ/Qwen3.8-27B-GSQ-RCO-IQ3_XXS-ninfer) at a pinned
+revision into `models/`. It resumes an interrupted download and checks each file's size and
+SHA-256. `--models-dir DIR` puts them elsewhere.
+
+`setup.sh --convert` runs `prepare-model.sh` instead, which downloads the original GGUF and
+converts it into an artifact with the same weights. [Model preparation](Model-Preparation)
+covers it.
 
 ## Build by hand
 
@@ -96,6 +138,10 @@ and how to download the converted artifact instead.
 
 ```bash
 scripts/fetch-webui.sh b11165
+```
+
+```bash
+scripts/fetch-media-sources.sh
 ```
 
 ```bash
