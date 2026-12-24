@@ -151,6 +151,44 @@ Perplexity from `ninfer-perplexity`, as paired per-window deltas with standard e
   outputs.
 - **Capability evaluations** are pending: see [Evaluation](Evaluation).
 
+## Community reports (other cards)
+
+These numbers come from community testers rather than maintainer runs and are not directly
+comparable to the RTX 5060 Ti table above.
+
+### GeForce RTX 4090 24 GB (`sm_89`)
+
+Reported in [issue #2](https://github.com/2-com-org/ninfer-5060-qwen/issues/2) (single tester,
+2-3 runs per measurement on an idle card, Windows 11 + WSL2 Ubuntu 24.04, CUDA 13.1.115,
+driver 591.86, built with `scripts/qwen38/build.sh --arch 89` on `0.1.0+v0.1.0-2-g08c4fb70`,
+using the built-in `nvidia-geforce-rtx-4090-sm89` 450 W profile).
+
+**Different model and prompts:** measured with
+[WaveCut/Qwen3.8-27B-GSQ-RCO-IQ3_S-NInfer-v3](https://huggingface.co/WaveCut/Qwen3.8-27B-GSQ-RCO-IQ3_S-NInfer-v3)
+(carries the DFlash2 adapter) on synthetic code prompts (~15.4K and ~105K tokens), a 6.7K-token
+TypeScript file edit, and a ~4K-token new-code task rather than the paper prompts above.
+
+**Single request, 262,144 context, `rk8v4`** (removing the 16 GB trims `serve.sh` adds above
+196,608: `--embedding-host`, `--device-state-slots 0`, `--cuda-graph-allowance-mib`,
+`--prefill-chunk 2304`):
+
+| Workload | MTP, 4 drafts | DFlash2, 6 drafts |
+|---|---:|---:|
+| Free VRAM at 262,144 context | 2.90 GiB | 1.18 GiB |
+| Weights on GPU | 11.6 GiB | 13.4 GiB |
+| Prefill, 15.4K-token prompt | 3,121-3,254 tok/s | 3,202-3,251 tok/s |
+| Prefill, 105K-token prompt | 2,824-2,857 tok/s (~37 s) | 2,830-2,866 tok/s |
+| Decode, 6.7K-token file edit (greedy) | 500.0-500.9 tok/s | 553.0-555.8 tok/s |
+| Decode, new code, short prompt (temp 0.6) | 216-219 tok/s | 277-287 tok/s |
+| Decode after 105K prompt, copying (greedy) | 662.4-677.5 tok/s | 730.9-742.4 tok/s |
+| Decode after 105K prompt, new code (greedy) | 173.4-177.7 tok/s | 244.0-250.3 tok/s |
+
+**4 concurrent requests (262,144 context per request, `rk4v4`, `--concurrency 4 --lease-growth`):**
+549,504-token shared KV pool (410 MiB free with `--kv-headroom-mib 400`,
+`--cuda-graph-allowance-mib 180`). Four simultaneous edits reached **602 tok/s total** with MTP
+4 drafts (225.9-274.9 tok/s each). DFlash2 added only ~2% total throughput under 4 lanes while
+shrinking the KV pool by ~16%.
+
 ## Reproducing
 
 The published path reproduces these results. A fresh clone of `qwen38-5060ti` (`d214185d`) was
